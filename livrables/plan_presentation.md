@@ -1,13 +1,5 @@
 # Présentation de soutenance — Simulateur intelligent de puits
 
-**Format visé :** 12 diapositives, 10–15 minutes.  
-**Auteur :** [Nom] · **EMSI — Rabat** · **Professeur : Prof. H. NACIRI**  
-**Cycle :** Ingénieur d’État en Intelligence Artificielle et Data Science · **Module :** Déploiement d’Applications Intelligentes · **Année :** 2026–2027
-
-## 1 — Titre
-**Simulateur intelligent d’estimation de la récupération ultime des puits de gaz de schiste**  
-École Marocaine des Sciences de l’Ingénieur (EMSI) — Rabat · Cycle d’Ingénieur d’État IA & Data Science  
-Module : Déploiement d’Applications Intelligentes · Prof. H. NACIRI · 2026–2027  
 *À l’oral :* « Je vais présenter un prototype qui transforme un modèle de régression en une application web interactive. »
 
 ## 2 — Contexte et motivation
