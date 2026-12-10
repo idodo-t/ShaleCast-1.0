@@ -1,17 +1,6 @@
 # Simulateur intelligent d’estimation de la récupération ultime des puits de gaz de schiste
 
-## École Marocaine des Sciences de l’Ingénieur (EMSI) — Rabat
 
-Cycle d’Ingénieur d’État en Intelligence Artificielle et Data Science  
-Module : Déploiement d’Applications Intelligentes
-
-**Rapport de projet — version de travail**  
-Auteur : [Nom et prénom]  
-Établissement : École Marocaine des Sciences de l’Ingénieur (EMSI) — Rabat  
-Filière : Cycle d’Ingénieur d’État en Intelligence Artificielle et Data Science  
-Module : Déploiement d’Applications Intelligentes  
-Professeur : Prof. H. NACIRI  
-Année universitaire : 2026–2027
 
 > Document préparatoire à personnaliser : insérer les captures d’écran de votre exécution, vérifier les unités demandées par votre encadrant et compléter les informations institutionnelles.
 
