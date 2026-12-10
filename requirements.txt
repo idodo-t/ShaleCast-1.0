@@ -1,0 +1,14 @@
+scikit-learn
+pandas
+numpy
+joblib
+fastapi
+uvicorn
+pydantic
+flask
+requests
+python-dotenv
+mlflow
+shap
+matplotlib
+pytest

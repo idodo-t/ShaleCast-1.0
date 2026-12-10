@@ -1,0 +1,6 @@
+.env
+.venv
+mlruns
+.git
+__pycache__
+web/historique.db

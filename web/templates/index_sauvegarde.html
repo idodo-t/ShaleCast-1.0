@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de productivité d'un puits de schiste</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #F3F5F8;
+  --surface: #FFFFFF;
+  --text: #202A36;
+  --muted: #596777;
+  --border: #E1E6EC;
+  --accent: #1F5FBF;
+  --accent-soft: #EEF4FC;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.5 Inter, system-ui, sans-serif;
+}
+
+.page-header,
+.wrap,
+.err {
+  width: min(1760px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: 32px;
+  padding-left: 32px;
+}
+
+.page-header { padding-top: 32px; }
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.intro {
+  max-width: 72ch;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(360px, .9fr);
+  gap: 24px;
+  align-items: start;
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+
+.ctls,
+.result-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ctls { padding: 28px 32px; }
+
+.section-head {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 0 8px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.section-caption {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.section-divider {
+  height: 1px;
+  margin: 26px 0 24px;
+  border: 0;
+  background: var(--border);
+}
+
+#conception,
+#reservoir {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  row-gap: 20px;
+}
+
+.ctl {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+output {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 13px 0 0;
+  border-radius: 999px;
+  appearance: none;
+  background: #DCE2E9;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.sw {
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0 10px 0 0;
+  accent-color: var(--accent);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+aside {
+  position: sticky;
+  top: 20px;
+}
+
+.result-card { padding: 24px; }
+
+.result-head {
+  margin: 0 0 22px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.metric-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.num {
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.niveau {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 6px 11px;
+  border: 1px solid #CAD8ED;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #234D87;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.piste {
+  position: relative;
+  height: 6px;
+  margin: 20px 0 9px;
+  border-radius: 999px;
+  background: #E7EBF0;
+}
+
+.plage {
+  position: absolute;
+  top: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.pt {
+  position: absolute;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.echelle {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#fourchette { text-align: center; }
+
+.result-section-title {
+  margin: 24px 0 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.eff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, .8fr);
+  gap: 12px 16px;
+  align-items: center;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.bar,
+.bar.neg {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #194F9E; }
+
+button:disabled {
+  border-color: #9BAEC8;
+  background: #9BAEC8;
+  cursor: not-allowed;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 15px;
+}
+
+li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#comp {
+  display: block;
+  width: 100%;
+  height: 96px;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.err {
+  margin-top: 24px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border: 1px solid #CAD8ED;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #234D87;
+  font-size: 15px;
+}
+
+@media (max-width: 920px) {
+  .page-header,
+  .wrap,
+  .err {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .page-header { padding-top: 24px; }
+
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 20px;
+  }
+
+  aside { position: static; }
+}
+
+@media (max-width: 560px) {
+  .page-header,
+  .wrap,
+  .err {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .ctls,
+  .result-card { padding: 20px; }
+
+  #conception,
+  #reservoir {
+    column-gap: 16px;
+    row-gap: 18px;
+  }
+
+  label { gap: 8px; }
+}
+</style>
+</head>
+<body>
+<header class="page-header">
+  <h1>Simulateur de productivité des puits de schiste</h1>
+  <p class="intro">Estimez l’impact de la conception du puits et des caractéristiques du réservoir sur la récupération finale.</p>
+</header>
+{% if erreur %}<div class="err" role="alert">{{ erreur }}</div>{% else %}
+<main class="wrap">
+  <section class="ctls" aria-label="Paramètres du puits et du réservoir">
+    <div class="section-head">
+      <div>
+        <h2>Conception du puits</h2>
+        <p class="section-caption">Paramètres de forage et de complétion</p>
+      </div>
+    </div>
+    <div id="conception"></div>
+    <hr class="section-divider">
+    <div class="section-head">
+      <div>
+        <h2>Réservoir</h2>
+        <p class="section-caption">Propriétés de la formation</p>
+      </div>
+    </div>
+    <div id="reservoir"></div>
+  </section>
+  <aside class="result-card" aria-label="Résultat de la simulation">
+    <h2 class="result-head">Résultat estimé</h2>
+    <p class="metric-label">Récupération finale estimée (EUR)</p>
+    <div class="num" id="eur">...</div>
+    <div class="niveau" id="niveau" aria-live="polite"></div>
+    <div class="piste" aria-hidden="true">
+      <div class="plage" id="plage"></div>
+      <div class="pt" id="pt"></div>
+    </div>
+    <div class="echelle">
+      <span id="emin"></span>
+      <span id="fourchette"></span>
+      <span id="emax"></span>
+    </div>
+    <h3 class="result-section-title">Facteurs d’influence</h3>
+    <div class="eff" id="eff"></div>
+    <button id="save" type="button" disabled>Enregistrer ce scénario</button>
+    <h3 class="result-section-title">Historique des scénarios</h3>
+    <ul id="hist"></ul>
+    <p class="note" id="precision"></p>
+    <svg id="comp" viewBox="0 0 400 170" preserveAspectRatio="none" role="img" aria-label="Schéma du puits selon la longueur latérale et l’épaisseur de la formation">
+      <rect width="400" height="170" fill="#FFFFFF"/>
+      <path d="M0 0H400M0 28H400M0 56H400M0 84H400M0 112H400M0 140H400M0 168H400M0 0V170M40 0V170M80 0V170M120 0V170M160 0V170M200 0V170M240 0V170M280 0V170M320 0V170M360 0V170M400 0V170" fill="none" stroke="#E1E6EC" stroke-width="1"/>
+      <rect id="bande" x="0" y="80" width="400" height="30" fill="#EEF4FC"/>
+      <line x1="0" y1="24" x2="400" y2="24" stroke="#9AA8B8" stroke-width="2"/>
+      <path id="puits" d="" fill="none" stroke="#1F5FBF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="40" cy="95" r="5" fill="#FFFFFF" stroke="#1F5FBF" stroke-width="3"/>
+    </svg>
+  </aside>
+</main>
+<script>
+const INFO={{ info|tojson }},F=INFO.fields,V={},NIV={eleve:"Potentiel élevé",moyen:"Potentiel moyen",faible:"Potentiel faible"};
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:2});
+let last=null,tm=null;const fl=n=>F.find(f=>f.name===n);
+function draw(){const l=fl("lateral_length"),t=fl("thickness"),L=30+(V.lateral_length-l.min)/(l.max-l.min)*300,
+ H=12+(V.thickness-t.min)/(t.max-t.min)*52;
+ $("puits").setAttribute("d",`M40 24 V95 H${40+L}`);$("bande").setAttribute("y",95-H/2);$("bande").setAttribute("height",H)}
+function ctl(f){const w=document.createElement("div");w.className="ctl";V[f.name]=f.default;
+ if(f.binary){w.innerHTML=`<label class="sw"><input type="checkbox" ${f.default?"checked":""}><span>${f.label}</span></label>`;
+  w.querySelector("input").onchange=e=>{V[f.name]=+e.target.checked;go()}}
+ else{w.innerHTML=`<label for="${f.name}">${f.label}<output></output></label><input id="${f.name}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.default}">`;
+  const i=w.querySelector("input"),o=w.querySelector("output"),s=()=>{V[f.name]=+i.value;o.textContent=fmt(+i.value)};
+  i.oninput=()=>{s();draw();go()};s()}
+ $(f.group).appendChild(w)}
+function show(d){if(d.erreur){$("eur").textContent="-";$("niveau").textContent=d.erreur;$("save").disabled=true;return}
+ last=d;const a=INFO.eur_min,b=INFO.eur_max,p=x=>Math.max(0,Math.min(100,(x-a)/(b-a)*100));
+ $("eur").textContent=fmt(d.eur);$("niveau").textContent=NIV[d.niveau]+", comparé aux "+INFO.metrics.n_puits+" puits du jeu de données";
+ $("plage").style.left=p(d.bas)+"%";$("plage").style.width=(p(d.haut)-p(d.bas))+"%";$("pt").style.left=`calc(${p(d.eur)}% - 2px)`;
+ $("fourchette").textContent=`80 % des cas entre ${fmt(d.bas)} et ${fmt(d.haut)}`;
+ const m=Math.max(...d.effets.map(e=>Math.abs(e.effet)),.01);
+ $("eff").innerHTML=d.effets.map(e=>`<span>${e.label}</span><div class="bar ${e.effet<0?"neg":""}" style="width:${Math.max(4,Math.abs(e.effet)/m*100)}%" title="${e.effet>0?"+":""}${fmt(e.effet)}"></div>`).join("");
+ $("save").disabled=false}
+function go(){clearTimeout(tm);tm=setTimeout(()=>fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)})
+ .then(r=>r.json()).then(show).catch(()=>show({erreur:"Connexion perdue avec le site."})),200)}
+function hist(l){$("hist").innerHTML=l.length?l.map(h=>`<li>${fmt(h.eur)}, ${NIV[h.niveau].toLowerCase()} (réf. ${h.ref})</li>`).join(""):"<li>Aucun scénario enregistré.</li>"}
+$("save").onclick=()=>fetch("/historique",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(last)}).then(r=>r.json()).then(hist);
+F.forEach(ctl);draw();go();fetch("/historique").then(r=>r.json()).then(hist);
+$("emin").textContent=fmt(INFO.eur_min);$("emax").textContent=fmt(INFO.eur_max);
+$("precision").textContent=`Mesuré en validation croisée par groupes de secteurs : R² ${fmt(INFO.metrics.r2)}, erreur moyenne ${fmt(INFO.metrics.mae)}. Les valeurs proposées restent dans les plages du jeu de données Kaggle.`;
+</script>{% endif %}
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "proppant_loading": 0.1026,
+  "lateral_length": 0.0513,
+  "percentage_of_lg": 0.023,
+  "thickness": 0.0209,
+  "well_spacing": 0.0187,
+  "stage_spacing": 0.0129,
+  "injection_rate": 0.0127,
+  "water_saturation": 0.0101,
+  "pressure_gradient": 0.0085,
+  "isip": 0.0073,
+  "porosity": 0.0034,
+  "dip": 0.0019,
+  "bbl_ft": 0.001,
+  "new_design": 0.0001
+}

@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShaleCast 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --page: #F3F5F8;
+  --surface: #FFFFFF;
+  --text: #202A36;
+  --muted: #596777;
+  --border: #E1E6EC;
+  --accent: #1F5FBF;
+  --accent-soft: #EEF4FC;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.5 Inter, system-ui, sans-serif;
+}
+
+.page-header,
+.wrap,
+.err {
+  width: min(1760px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: 32px;
+  padding-left: 32px;
+}
+
+.page-header { padding-top: 32px; }
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.intro {
+  max-width: 72ch;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(360px, .9fr);
+  gap: 24px;
+  align-items: start;
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+
+.ctls,
+.result-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ctls { padding: 28px 32px; }
+
+.section-head {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 0 8px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.section-caption {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.section-divider {
+  height: 1px;
+  margin: 26px 0 24px;
+  border: 0;
+  background: var(--border);
+}
+
+#conception,
+#reservoir {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  row-gap: 20px;
+}
+
+.ctl {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+output {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 13px 0 0;
+  border-radius: 999px;
+  appearance: none;
+  background: #DCE2E9;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.sw {
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0 10px 0 0;
+  accent-color: var(--accent);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+aside {
+  position: sticky;
+  top: 20px;
+}
+
+.result-card { padding: 24px; }
+
+.result-head {
+  margin: 0 0 22px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.metric-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.num {
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.niveau {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 6px 11px;
+  border: 1px solid #CAD8ED;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #234D87;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.piste {
+  position: relative;
+  height: 6px;
+  margin: 20px 0 9px;
+  border-radius: 999px;
+  background: #E7EBF0;
+}
+
+.plage {
+  position: absolute;
+  top: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.pt {
+  position: absolute;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.echelle {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#fourchette { text-align: center; }
+
+.result-section-title {
+  margin: 24px 0 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.eff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, .8fr);
+  gap: 12px 16px;
+  align-items: center;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.bar,
+.bar.neg {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #194F9E; }
+
+button:disabled {
+  border-color: #9BAEC8;
+  background: #9BAEC8;
+  cursor: not-allowed;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 15px;
+}
+
+li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#comp {
+  display: block;
+  width: 100%;
+  height: 96px;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.err {
+  margin-top: 24px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border: 1px solid #CAD8ED;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #234D87;
+  font-size: 15px;
+}
+
+@media (max-width: 920px) {
+  .page-header,
+  .wrap,
+  .err {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .page-header { padding-top: 24px; }
+
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 20px;
+  }
+
+  aside { position: static; }
+}
+
+@media (max-width: 560px) {
+  .page-header,
+  .wrap,
+  .err {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .ctls,
+  .result-card { padding: 20px; }
+
+  #conception,
+  #reservoir {
+    column-gap: 16px;
+    row-gap: 18px;
+  }
+
+  label { gap: 8px; }
+}
+
+.tabbar {
+  display: flex;
+  width: min(1760px, 100%);
+  gap: 4px;
+  margin: 22px auto 0;
+  padding: 0 32px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-button {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px 16px 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tab-button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.view[hidden] { display: none !important; }
+
+.view-shell {
+  width: min(1760px, 100%);
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+}
+
+.panel,
+.stat-card,
+.scenario-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.panel { padding: 24px; }
+
+.panel-heading { margin-bottom: 18px; }
+
+.panel-heading h2,
+.panel h2,
+.scenario-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.panel-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.live-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.live-banner p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.live-actions,
+.cadence-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-actions button,
+.compare-actions button {
+  width: auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.cadence-control {
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+select {
+  min-height: 42px;
+  padding: 8px 32px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.live-message {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.live-message.is-error,
+.view-message.is-error { color: var(--accent); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.stat-card { padding: 20px 24px; }
+
+.stat-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat-card strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-section { margin-top: 16px; }
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-line,
+.legend-band {
+  display: inline-block;
+  width: 20px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.legend-band {
+  height: 12px;
+  border: 1px solid #CAD8ED;
+  background: var(--accent-soft);
+}
+
+#live-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.chart-wrap { position: relative; }
+
+.chart-empty {
+  position: absolute;
+  inset: 12px 0 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.chart-empty[hidden] { display: none; }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+tr.potential-high { background: var(--accent-soft); }
+
+.empty-state {
+  padding: 24px 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.level-badge.badge-eleve {
+  border-color: #A8D5B2;
+  background: #EAF6ED;
+  color: #216E35;
+}
+
+.level-badge.badge-moyen {
+  border-color: #EBCB8A;
+  background: #FFF5E3;
+  color: #8A5700;
+}
+
+.level-badge.badge-faible {
+  border-color: #E5B5B5;
+  background: #FCEEEE;
+  color: #A52828;
+}
+
+.niveau.badge-eleve { border-color: #A8D5B2; background: #EAF6ED; color: #216E35; }
+.niveau.badge-moyen { border-color: #EBCB8A; background: #FFF5E3; color: #8A5700; }
+.niveau.badge-faible { border-color: #E5B5B5; background: #FCEEEE; color: #A52828; }
+
+.compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.compare-actions button { min-width: 220px; }
+
+.view-message {
+  min-height: 24px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.scenario-card { padding: 24px; }
+
+.scenario-empty {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.scenario-result[hidden],
+.compare-diff[hidden] { display: none !important; }
+
+.scenario-eur {
+  margin: 12px 0 4px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-range {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.compare-diff { margin-top: 16px; }
+
+.diff-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.diff-values p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.diff-values strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-intro {
+  max-width: 75ch;
+  margin: 6px 0 20px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.model-metrics {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+
+.model-metrics th,
+.model-metrics td {
+  padding: 14px 16px;
+  white-space: normal;
+}
+
+.model-metrics thead th {
+  background: #F8FAFC;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.model-metrics tbody th {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.model-metrics td {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.model-notes h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.model-notes p,
+.model-notes li {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.model-notes p { margin: 8px 0 0; }
+
+.model-notes ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.model-notes li {
+  padding: 3px 0;
+  border: 0;
+  white-space: normal;
+}
+
+@media (max-width: 920px) {
+  .tabbar,
+  .view-shell { padding-right: 24px; padding-left: 24px; }
+
+  .live-banner { align-items: flex-start; flex-direction: column; }
+  .stat-grid,
+  .scenario-grid,
+  .diff-values,
+  .model-notes { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .tabbar,
+  .view-shell { padding-right: 16px; padding-left: 16px; }
+
+  .live-actions { align-items: flex-start; flex-wrap: wrap; }
+  .stat-grid,
+  .scenario-grid,
+  .diff-values,
+  .model-notes { grid-template-columns: minmax(0, 1fr); }
+
+  .compare-actions button { width: 100%; }
+  .panel,
+  .scenario-card { padding: 18px; }
+}
+/* Product dashboard redesign */
+:root {
+  --page: #f4f7fb;
+  --surface: #ffffff;
+  --text: #172b4d;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #1769d2;
+  --accent-soft: #edf5ff;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(219, 234, 254, .62), transparent 34rem),
+    var(--page);
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+
+.page-header { padding-top: 42px; }
+h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.04em; }
+.intro { max-width: 68ch; font-size: 15px; line-height: 1.7; }
+
+.tabbar { margin-top: 28px; }
+.tab-button { transition: color .18s ease, background .18s ease; }
+
+.ctls, .result-card, .panel, .stat-card, .scenario-card {
+  border-color: #e3eaf2;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(20, 43, 77, .055), 0 2px 6px rgba(20, 43, 77, .025);
+}
+.ctls { padding: 30px 32px; }
+.result-card { padding: 28px; }
+.panel, .scenario-card { padding: 28px; }
+.stat-card { padding: 22px 24px; }
+.section-divider { margin: 30px 0 26px; background: #e7edf4; }
+.section-head { margin-bottom: 12px; }
+h2, .result-head, .panel-heading h2, .panel h2, .scenario-card h2 { letter-spacing: -.02em; }
+
+input[type="range"] {
+  height: 7px;
+  margin-top: 15px;
+  background: linear-gradient(90deg, #d8e5f5, #e5ebf2);
+}
+input[type="range"]::-webkit-slider-thumb {
+  width: 19px; height: 19px;
+  box-shadow: 0 2px 6px rgba(23, 105, 210, .28);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px;
+  box-shadow: 0 2px 6px rgba(23, 105, 210, .28);
+}
+input[type="checkbox"] { width: 17px; height: 17px; }
+
+.num { color: #102749; font-size: 60px; letter-spacing: -.06em; }
+.niveau { padding: 7px 12px; }
+.piste { height: 7px; background: #e8edf3; }
+.plage { height: 7px; }
+.pt { top: -2.5px; box-shadow: 0 1px 5px rgba(23, 105, 210, .22); }
+.bar { height: 9px; background: linear-gradient(90deg, #3986ed, #1769d2); }
+
+button {
+  border-radius: 10px;
+  box-shadow: 0 5px 12px rgba(23, 105, 210, .16);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #125bb9;
+  box-shadow: 0 8px 18px rgba(23, 105, 210, .22);
+}
+.tab-button { box-shadow: none; }
+.tab-button:hover:not(:disabled) { transform: none; box-shadow: none; }
+select { border-radius: 10px; }
+
+li { padding: 12px 2px; }
+th { background: #f7f9fc; }
+tr:hover td { background: #f8fbff; }
+#live-chart, #comp { border-radius: 12px; }
+.level-badge { padding: 5px 10px; }
+
+@media (max-width: 920px) {
+  .page-header { padding-top: 30px; }
+}
+@media (max-width: 560px) {
+  .ctls, .result-card, .panel, .scenario-card { padding: 20px; border-radius: 14px; }
+  .num { font-size: 50px; }
+}
+
+/* Stronger visual hierarchy for the full simulator */
+body { background: #f1f5fa; }
+.page-header {
+  position: relative;
+  width: min(1760px, calc(100% - 64px));
+  margin-top: 24px;
+  padding: 30px 38px 32px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(118deg, #102b50 0%, #174d83 62%, #1769a8 100%);
+  box-shadow: 0 16px 36px rgba(16, 43, 80, .2);
+}
+.page-header::after {
+  position: absolute;
+  right: 7%; top: -105px;
+  width: 280px; height: 280px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
+  content: "";
+  pointer-events: none;
+}
+.page-header h1 { position: relative; z-index: 1; color: #fff; }
+.page-header .intro { position: relative; z-index: 1; max-width: 70ch; color: #d8e8f7; }
+.tabbar {
+  width: min(1760px, calc(100% - 64px));
+  margin-top: 20px;
+  padding: 0 8px;
+  border: 1px solid #dce5ef;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(20,43,77,.045);
+}
+.tab-button { padding: 14px 19px; border-radius: 9px; }
+.tab-button[aria-selected="true"] {
+  margin: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: #1769d2;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(23,105,210,.2);
+}
+.tab-button[aria-selected="true"]:hover { background: #125bb9; color: #fff; }
+.wrap, .view-shell { padding-top: 22px; }
+.ctls, .result-card, .panel, .stat-card, .scenario-card {
+  border: 1px solid #dce5ef;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(20,43,77,.075);
+}
+.ctls { padding: 32px 34px; }
+.result-card { padding: 28px; border-top: 4px solid #1769d2; }
+.section-head { margin-bottom: 18px; }
+.section-head h2, .result-head, .panel-heading h2, .panel h2, .scenario-card h2 {
+  color: #14365f;
+  font-size: 17px;
+}
+.section-caption { color: #718198; }
+#conception .ctl, #reservoir .ctl {
+  padding: 12px 13px 14px;
+  border: 1px solid #edf1f6;
+  border-radius: 11px;
+  background: #fbfcfe;
+}
+#conception .ctl:focus-within, #reservoir .ctl:focus-within {
+  border-color: #b9d4f5;
+  background: #f5f9ff;
+}
+#conception .ctl:has(.sw), #reservoir .ctl:has(.sw) {
+  display: flex; align-items: center; min-height: 55px;
+}
+.sw { width: 100%; }
+input[type="range"] { margin-top: 16px; }
+.num { margin-top: 6px; color: #12345c; font-size: 64px; }
+.niveau { margin-top: 12px; }
+.result-section-title { margin-top: 28px; }
+.eff { gap: 14px 18px; }
+.bar { box-shadow: 0 2px 5px rgba(23,105,210,.16); }
+button:not(.tab-button) { min-height: 46px; }
+table { border: 1px solid #e6ecf3; border-radius: 10px; overflow: hidden; }
+th { padding-top: 14px; padding-bottom: 14px; background: #f2f6fb; }
+.stat-card strong { color: #1769d2; }
+.stat-card span { text-transform: uppercase; letter-spacing: .055em; font-size: 11px; font-weight: 700; }
+
+@media (max-width: 920px) {
+  .page-header, .tabbar { width: calc(100% - 40px); }
+  .page-header { padding: 26px 28px; }
+}
+@media (max-width: 560px) {
+  .page-header, .tabbar { width: calc(100% - 28px); }
+  .page-header { margin-top: 14px; padding: 24px 20px; border-radius: 15px; }
+  .page-header::after { right: -150px; }
+  .tabbar { padding: 0 4px; }
+  .tab-button { padding: 12px 13px; }
+  #conception .ctl, #reservoir .ctl { padding: 10px; }
+}
+
+/* Refined energy analytics theme */
+:root {
+  --page: #f5f7f8;
+  --surface: #ffffff;
+  --text: #182b3a;
+  --muted: #687b88;
+  --border: #e1e9e9;
+  --accent: #087e79;
+  --accent-soft: #e7f5f2;
+}
+body {
+  background: #f5f7f8;
+  color: #182b3a;
+  font-size: 15px;
+}
+.page-header {
+  width: min(1480px, calc(100% - 72px));
+  margin-top: 28px;
+  padding: 38px 42px 40px;
+  border-radius: 18px;
+  background: linear-gradient(112deg, #12334b 0%, #155968 58%, #087e79 100%);
+  box-shadow: 0 14px 34px rgba(18, 51, 75, .16);
+}
+.page-header::after { right: 9%; top: -118px; width: 310px; height: 310px; }
+h1 { max-width: 800px; color: #fff; font-size: clamp(30px, 3vw, 40px); letter-spacing: -.045em; }
+.intro { max-width: 66ch; margin-top: 10px; color: #d3e5e8; font-size: 16px; }
+.tabbar {
+  width: min(1480px, calc(100% - 72px));
+  margin-top: 22px;
+  padding: 5px;
+  gap: 6px;
+  border: 1px solid #e1e9e9;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(18, 51, 75, .035);
+}
+.tab-button { padding: 12px 20px; border: 0; border-radius: 8px; color: #526772; }
+.tab-button[aria-selected="true"] {
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #087e79;
+  color: #fff;
+  box-shadow: 0 3px 9px rgba(8, 126, 121, .19);
+}
+.tab-button[aria-selected="true"]:hover { background: #066c68; color: #fff; }
+.wrap, .view-shell { width: min(1480px, 100%); padding-top: 22px; }
+.wrap { grid-template-columns: minmax(0, 1.58fr) minmax(350px, .82fr); gap: 22px; }
+.ctls, .result-card, .panel, .stat-card, .scenario-card {
+  border: 1px solid #e0e8e8;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(24, 43, 58, .045);
+}
+.ctls { padding: 30px; }
+.result-card { padding: 26px; border-top: 3px solid #087e79; }
+.panel, .scenario-card { padding: 26px; }
+.section-head { margin-bottom: 14px; }
+.section-head h2, .result-head, .panel-heading h2, .panel h2, .scenario-card h2 {
+  color: #18394d;
+  font-size: 17px;
+  font-weight: 700;
+}
+.section-caption { color: #758995; }
+.section-divider { margin: 28px 0 25px; background: #e7eded; }
+#conception, #reservoir { column-gap: 18px; row-gap: 14px; }
+#conception .ctl, #reservoir .ctl {
+  padding: 13px 14px 15px;
+  border: 1px solid #e8eeee;
+  border-radius: 10px;
+  background: #fbfcfc;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+#conception .ctl:focus-within, #reservoir .ctl:focus-within {
+  border-color: #8bc8c0;
+  background: #f6fbfa;
+  box-shadow: 0 0 0 3px rgba(8, 126, 121, .07);
+}
+label { color: #294351; font-size: 14px; }
+output { color: #163c50; font-size: 14px; font-weight: 700; }
+input[type="range"] { height: 6px; margin-top: 15px; background: #dce7e7; accent-color: #087e79; }
+input[type="range"]::-webkit-slider-thumb { background: #087e79; outline-color: #087e79; box-shadow: 0 2px 5px rgba(8,126,121,.25); }
+input[type="range"]::-moz-range-thumb { background: #087e79; outline-color: #087e79; box-shadow: 0 2px 5px rgba(8,126,121,.25); }
+input[type="checkbox"] { accent-color: #087e79; }
+.num {
+  margin-top: 7px;
+  color: #123b52;
+  font-size: clamp(54px, 5vw, 66px);
+  letter-spacing: -.06em;
+  line-height: 1.05;
+}
+.metric-label { color: #70838e; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.niveau { border-color: #c8e4de; background: #edf8f5; color: #17665e; font-weight: 600; }
+.niveau.badge-eleve { border-color: #a8d9c3; background: #eaf7ef; color: #21734b; }
+.niveau.badge-moyen { border-color: #ead5a8; background: #fff7e8; color: #8a610c; }
+.niveau.badge-faible { border-color: #ecc2bd; background: #fff0ee; color: #9b4339; }
+.piste { background: #e7eeee; }
+.plage, .bar { background: #087e79; }
+.pt { border-color: #087e79; box-shadow: 0 1px 4px rgba(8,126,121,.18); }
+.result-section-title { margin-top: 26px; color: #244657; font-size: 14px; }
+.eff { color: #425b68; font-size: 12px; }
+.bar { height: 8px; border-radius: 99px; }
+button:not(.tab-button) {
+  min-height: 46px;
+  border-color: #087e79;
+  border-radius: 9px;
+  background: #087e79;
+  box-shadow: 0 4px 10px rgba(8,126,121,.14);
+}
+button:hover:not(:disabled) { background: #066c68; box-shadow: 0 6px 14px rgba(8,126,121,.2); }
+select { border-radius: 9px; }
+ul { font-size: 13px; }
+li { padding: 10px 2px; border-color: #e9eeee; }
+.note { font-size: 12px; }
+#comp, #live-chart { border-color: #dce6e6; border-radius: 10px; }
+.stat-card span { color: #687f88; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.stat-card strong { color: #087e79; }
+th { background: #f3f7f6; }
+tr.potential-high { background: #edf8f5; }
+.level-badge.badge-eleve { border-color: #a8d9c3; background: #eaf7ef; color: #21734b; }
+.level-badge.badge-moyen { border-color: #ead5a8; background: #fff7e8; color: #8a610c; }
+.level-badge.badge-faible { border-color: #ecc2bd; background: #fff0ee; color: #9b4339; }
+input:focus-visible, button:focus-visible, select:focus-visible { outline-color: #087e79; }
+@media (max-width: 920px) {
+  .page-header, .tabbar { width: calc(100% - 40px); }
+  .page-header { padding: 30px; }
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .result-card { position: static; }
+}
+@media (max-width: 560px) {
+  .page-header, .tabbar { width: calc(100% - 28px); }
+  .page-header { margin-top: 14px; padding: 24px 20px; }
+  .tabbar { padding: 4px; }
+  .tab-button { padding: 11px 13px; }
+  .ctls, .result-card, .panel, .scenario-card { padding: 19px; }
+  #conception, #reservoir { column-gap: 10px; row-gap: 10px; }
+  #conception .ctl, #reservoir .ctl { padding: 10px; }
+}
+/* Editorial, high-contrast dashboard direction */
+:root { --page:#f3f0e9; --surface:#fffefa; --text:#202d35; --muted:#7a817f; --border:#e7e1d7; --accent:#e66c4d; --accent-soft:#fff0e9; }
+body { background:#f3f0e9; color:#202d35; font-family:Inter,"Segoe UI",sans-serif; }
+.page-header { width:min(1480px,calc(100% - 72px)); margin-top:26px; padding:36px 42px 38px; border-radius:4px 22px 4px 22px; background:#f3f0e9; box-shadow:none; border-left:5px solid #e66c4d; }
+.page-header::after { display:none; }
+.page-header h1 { max-width:900px; color:#202d35; font-family:Georgia,"Times New Roman",serif; font-size:clamp(34px,4vw,50px); font-weight:600; letter-spacing:-.045em; line-height:1.08; }
+.page-header .intro { margin-top:12px; color:#687477; font-size:16px; }
+.tabbar { width:min(1480px,calc(100% - 72px)); margin-top:0; padding:0; gap:24px; border:0; border-bottom:1px solid #d9d2c7; border-radius:0; background:transparent; box-shadow:none; }
+.tab-button { padding:14px 3px; border-radius:0; color:#6e797b; font-size:14px; }
+.tab-button[aria-selected="true"] { margin:0; border:0; border-bottom:3px solid #e66c4d; border-radius:0; background:transparent; color:#202d35; box-shadow:none; }
+.tab-button[aria-selected="true"]:hover { background:transparent; color:#202d35; }
+.wrap,.view-shell { width:min(1480px,100%); padding-top:26px; }
+.wrap { grid-template-columns:minmax(0,1.65fr) minmax(360px,.85fr); gap:24px; }
+.ctls,.panel,.stat-card,.scenario-card { border:1px solid #e5ded3; border-radius:4px 18px 4px 18px; background:#fffefa; box-shadow:0 10px 30px rgba(55,46,33,.045); }
+.ctls { padding:32px 34px; }
+.section-head { margin-bottom:20px; }
+.section-head h2,.panel-heading h2,.panel h2,.scenario-card h2 { color:#203b48; font-family:Georgia,"Times New Roman",serif; font-size:21px; font-weight:600; letter-spacing:-.02em; }
+.section-caption { margin-top:4px; color:#858983; }
+.section-divider { margin:30px 0 27px; background:#e6dfd4; }
+#conception,#reservoir { column-gap:24px; row-gap:8px; }
+#conception .ctl,#reservoir .ctl { padding:14px 4px 15px; border:0; border-bottom:1px solid #ede8df; border-radius:0; background:transparent; }
+#conception .ctl:focus-within,#reservoir .ctl:focus-within { border-color:#e9ad9d; background:#fffaf6; box-shadow:none; }
+#conception .ctl:has(.sw),#reservoir .ctl:has(.sw) { min-height:54px; padding:12px 13px; border:1px solid #eee5d8; border-radius:8px; background:#faf7f1; }
+label { color:#354952; font-size:14px; }
+output { color:#202d35; font-size:14px; font-weight:700; }
+input[type="range"] { height:4px; margin-top:15px; background:#dedbd3; accent-color:#e66c4d; }
+input[type="range"]::-webkit-slider-thumb { width:17px; height:17px; border:3px solid #fffefa; background:#e66c4d; outline:1px solid #e66c4d; box-shadow:0 2px 5px rgba(80,52,39,.2); }
+input[type="range"]::-moz-range-thumb { width:12px; height:12px; border:3px solid #fffefa; background:#e66c4d; outline:1px solid #e66c4d; box-shadow:0 2px 5px rgba(80,52,39,.2); }
+input[type="checkbox"] { accent-color:#e66c4d; }
+.result-card { position:sticky; top:18px; padding:28px; border:0; border-radius:4px 20px 4px 20px; background:#203746; color:#f9f5ec; box-shadow:0 18px 40px rgba(32,55,70,.2); }
+.result-head { margin-bottom:25px; color:#f9f5ec; font-family:Georgia,"Times New Roman",serif; font-size:21px; font-weight:600; }
+.metric-label { color:#b8c6c6; font-size:12px; }
+.num { margin-top:5px; color:#fffaf0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(60px,5vw,72px); font-weight:600; letter-spacing:-.065em; }
+.niveau,.niveau.badge-eleve,.niveau.badge-moyen,.niveau.badge-faible { border-color:rgba(246,161,119,.4); background:rgba(230,108,77,.16); color:#ffc5a8; }
+.piste { margin-top:23px; background:#465c67; }
+.plage,.bar,.bar.neg { background:#f08a67; }
+.pt { border-color:#f08a67; background:#203746; }
+.echelle { color:#b8c6c6; }
+.result-section-title { margin-top:29px; color:#f9f5ec; font-size:14px; }
+.eff { color:#d6dfdc; font-size:12px; }
+.bar,.bar.neg { height:7px; border-radius:99px; }
+.result-card button:not(.tab-button) { min-height:48px; border-color:#ed8060; border-radius:7px; background:#e66c4d; box-shadow:none; color:#fffaf5; }
+.result-card button:hover:not(:disabled) { background:#d65e41; }
+.result-card button:disabled { border-color:#6e7d83; background:#6e7d83; color:#e3e7e5; }
+.result-card li { border-color:rgba(227,236,232,.16); color:#e4e8e3; font-size:13px; }
+.result-card .note { color:#b8c6c6; }
+#comp { border-color:#60737c; background:#f9f7f1; }
+#comp rect:first-child { fill:#f9f7f1; }
+.panel,.scenario-card { padding:28px; }
+.stat-card { padding:24px; }
+.stat-card strong { color:#d96547; }
+.stat-card span { color:#75817e; }
+button:not(.tab-button) { border-radius:7px; background:#e66c4d; border-color:#e66c4d; box-shadow:none; }
+button:hover:not(:disabled) { background:#d65e41; }
+th { background:#f5f1e9; }
+tr.potential-high { background:#fff4e9; }
+.level-badge.badge-eleve { border-color:#b8d9c2; background:#edf7ef; color:#356c47; }
+.level-badge.badge-moyen { border-color:#edd0a0; background:#fff5e5; color:#8a5a17; }
+.level-badge.badge-faible { border-color:#e9bdb4; background:#fff0ec; color:#984c3e; }
+input:focus-visible,button:focus-visible,select:focus-visible { outline-color:#e66c4d; }
+@media (max-width:920px) { .page-header,.tabbar { width:calc(100% - 40px); } .page-header { padding:30px; } .wrap { grid-template-columns:minmax(0,1fr); } .result-card { position:static; } }
+@media (max-width:560px) { .page-header,.tabbar { width:calc(100% - 28px); } .page-header { margin-top:12px; padding:25px 20px; } .page-header h1 { font-size:34px; } .tabbar { gap:13px; } .tab-button { padding:12px 2px; font-size:13px; } .ctls,.result-card,.panel,.scenario-card { padding:20px; } #conception,#reservoir { column-gap:14px; } }
+/* Compact desktop layout: keep the main simulator within one viewport */
+@media (min-width: 921px) {
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    width: min(1580px, calc(100% - 64px));
+    margin-top: 12px;
+    padding: 16px 24px;
+    border-radius: 4px 14px 4px 14px;
+  }
+  .page-header h1 {
+    flex: 1 1 auto;
+    max-width: 780px;
+    font-family: Inter, "Segoe UI", sans-serif;
+    font-size: clamp(25px, 2.2vw, 34px);
+    line-height: 1.12;
+  }
+  .page-header .intro {
+    flex: 0 1 400px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .tabbar {
+    width: min(1580px, calc(100% - 64px));
+    gap: 18px;
+  }
+  .tab-button { padding-top: 10px; padding-bottom: 10px; }
+  .wrap { padding-top: 14px; padding-bottom: 20px; gap: 18px; }
+  .ctls { padding: 20px 24px; }
+  .section-head { margin-bottom: 10px; }
+  .section-head h2 { font-family: Inter, "Segoe UI", sans-serif; font-size: 16px; }
+  .section-caption { margin-top: 1px; font-size: 12px; }
+  #conception, #reservoir { row-gap: 4px; column-gap: 22px; }
+  #conception .ctl, #reservoir .ctl { padding: 8px 4px 9px; }
+  #conception .ctl:has(.sw), #reservoir .ctl:has(.sw) { min-height: 42px; padding: 8px 11px; }
+  input[type="range"] { margin-top: 10px; }
+  .section-divider { margin: 18px 0 16px; }
+  .result-card { padding: 20px 22px; }
+  .result-head { margin-bottom: 14px; font-family: Inter, "Segoe UI", sans-serif; font-size: 16px; }
+  .num { font-family: Inter, "Segoe UI", sans-serif; font-size: 52px; }
+  .niveau { margin-top: 7px; padding: 4px 9px; font-size: 11px; }
+  .piste { margin: 14px 0 6px; }
+  .echelle { font-size: 11px; }
+  .result-section-title { margin: 17px 0 8px; font-size: 13px; }
+  .eff { gap: 8px 12px; font-size: 11px; }
+  .bar, .bar.neg { height: 6px; }
+  .result-card button:not(.tab-button) { min-height: 40px; margin-top: 15px; padding: 8px 12px; font-size: 13px; }
+  .result-card li { padding: 7px 1px; font-size: 12px; }
+  .result-card .note { margin-top: 11px; font-size: 11px; line-height: 1.35; }
+  #comp { height: 70px; margin-top: 12px; }
+}
+@media (min-width: 921px) and (max-height: 900px) {
+  .page-header { padding-top: 11px; padding-bottom: 11px; }
+  .wrap { padding-top: 10px; }
+  .ctls { padding-top: 16px; padding-bottom: 16px; }
+  #conception .ctl, #reservoir .ctl { padding-top: 6px; padding-bottom: 7px; }
+  .section-divider { margin-top: 13px; margin-bottom: 12px; }
+  .result-card { padding-top: 16px; padding-bottom: 16px; }
+  .result-section-title { margin-top: 13px; }
+  #comp { height: 58px; }
+}
+.lab-intro { margin-bottom: 16px; }
+.lab-baseline { margin: 8px 0; color: var(--muted); }
+.lab-baseline strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.lab-caveat { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lab-card h2 { min-height: 2.8em; }
+.lab-delta { margin: 10px 0; color: var(--accent); font-weight: 650; }
+.lab-values { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.lab-values p { margin: 0; }
+.lab-card .lab-apply { margin-top: 16px; }
+.well-visual-caption { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+#comp { height: auto; min-height: 160px; margin-top: 10px; border-color: #d9d1c1; border-radius: 12px; background: #f8f5ee; }
+.well-label { fill: #435653; font: 600 13px Inter, system-ui, sans-serif; }
+.well-label.muted { fill: #756b58; font-weight: 500; }
+.well-label.reservoir-label { fill: #71543a; font-weight: 700; }
+.well-label.pipe-label { fill: #fffaf0; font-size: 12px; }
+.fracture-stage { fill: #fff7e9; stroke: #e6784b; stroke-width: 3; }
+.stage-core { fill: #e6784b; }
+.fracture-line { stroke: #f7f4ee; stroke-width: 3; stroke-linecap: round; opacity: .9; }
+/* Clearer controls: grouped cards, stronger value hierarchy and a calm teal scale. */
+.ctls { padding: 30px; border: 1px solid #dfe8eb; border-radius: 18px; background: #fff; box-shadow: 0 14px 38px rgba(20, 48, 62, .07); }
+.section-head { min-height: 0; margin-bottom: 16px; padding-left: 13px; border-left: 3px solid #13877f; }
+.section-head h2 { color: #193c4b; font: 700 18px/1.3 Inter, system-ui, sans-serif; letter-spacing: -.02em; }
+.section-caption { color: #728590; font-size: 13px; }
+.section-divider { margin: 24px 0 22px; background: #e8eef0; }
+#conception, #reservoir { column-gap: 14px; row-gap: 12px; }
+#conception .ctl, #reservoir .ctl { padding: 12px 14px 10px; border: 1px solid #e4ebee; border-radius: 12px; background: #fbfcfd; transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease; }
+#conception .ctl:hover, #reservoir .ctl:hover { border-color: #c4d8dc; background: #fff; transform: translateY(-1px); }
+#conception .ctl:focus-within, #reservoir .ctl:focus-within { border-color: #54aaa2; background: #fff; box-shadow: 0 0 0 3px rgba(19, 135, 127, .1); }
+#conception .ctl:has(.sw), #reservoir .ctl:has(.sw) { min-height: 55px; padding: 14px; border: 1px solid #dce9e8; border-radius: 12px; background: #f3f9f8; }
+#conception .ctl:has(.sw):hover, #reservoir .ctl:has(.sw):hover { border-color: #b7d8d4; background: #eff8f6; }
+#conception label, #reservoir label { align-items: center; gap: 8px; color: #304b58; font-size: 13px; font-weight: 550; }
+#conception output, #reservoir output { padding: 3px 8px; border: 1px solid #e6ecee; border-radius: 7px; background: #fff; color: #173c4c; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#conception input[type="range"], #reservoir input[type="range"] { height: 6px; margin-top: 13px; border: 0; background: linear-gradient(90deg, #16877f 0%, #16877f var(--progress, 50%), #e6ecee var(--progress, 50%), #e6ecee 100%); }
+#conception input[type="range"]::-webkit-slider-thumb, #reservoir input[type="range"]::-webkit-slider-thumb { width: 17px; height: 17px; border: 3px solid #fff; border-radius: 50%; background: #16877f; outline: 1px solid #16877f; box-shadow: 0 2px 5px rgba(20, 70, 75, .2); }
+#conception input[type="range"]::-moz-range-thumb, #reservoir input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 3px solid #fff; border-radius: 50%; background: #16877f; outline: 1px solid #16877f; box-shadow: 0 2px 5px rgba(20, 70, 75, .2); }
+#conception input[type="checkbox"], #reservoir input[type="checkbox"] { width: 17px; height: 17px; margin-right: 9px; accent-color: #16877f; }
+.ctls input:focus-visible { outline: 3px solid rgba(22, 135, 127, .25); outline-offset: 4px; }
+@media (max-width: 920px) { .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .lab-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="page-header">
+  <h1>ShaleCast 1.0 : Simulateur de productivité des puits de schiste</h1>
+  <p class="intro">Estimez l’impact de la conception du puits et des caractéristiques du réservoir sur la récupération finale.</p>
+</header>
+{% if erreur %}<div class="err" role="alert">{{ erreur }}</div>{% else %}
+  <nav class="tabbar" role="tablist" aria-label="Vues du simulateur">
+    <button class="tab-button" id="tab-simulateur" type="button" role="tab" aria-selected="true" aria-controls="view-simulator" data-view="view-simulator">Simulateur</button>
+    <button class="tab-button" id="tab-laboratoire" type="button" role="tab" aria-selected="false" aria-controls="view-lab" data-view="view-lab">Laboratoire</button>
+    <button class="tab-button" id="tab-flux" type="button" role="tab" aria-selected="false" aria-controls="view-live" data-view="view-live">Flux en direct</button>
+    <button class="tab-button" id="tab-comparer" type="button" role="tab" aria-selected="false" aria-controls="view-compare" data-view="view-compare">Comparer</button>
+    <button class="tab-button" id="tab-modele" type="button" role="tab" aria-selected="false" aria-controls="view-model" data-view="view-model">Modèle</button>
+  </nav>
+  <main class="app-main">
+  <section class="view" id="view-simulator" role="tabpanel" aria-labelledby="tab-simulateur">
+  <div class="wrap">
+  <section class="ctls" aria-label="Paramètres du puits et du réservoir">
+    <div class="section-head">
+      <div>
+        <h2>Conception du puits</h2>
+        <p class="section-caption">Paramètres de forage et de complétion</p>
+      </div>
+    </div>
+    <div id="conception"></div>
+    <hr class="section-divider">
+    <div class="section-head">
+      <div>
+        <h2>Réservoir</h2>
+        <p class="section-caption">Propriétés de la formation</p>
+      </div>
+    </div>
+    <div id="reservoir"></div>
+  </section>
+  <aside class="result-card" aria-label="Résultat de la simulation">
+    <h2 class="result-head">Résultat estimé</h2>
+    <p class="metric-label">Récupération finale estimée (EUR)</p>
+    <div class="num" id="eur">...</div>
+    <div class="niveau" id="niveau" aria-live="polite"></div>
+    <div class="piste" aria-hidden="true">
+      <div class="plage" id="plage"></div>
+      <div class="pt" id="pt"></div>
+    </div>
+    <div class="echelle">
+      <span id="emin"></span>
+      <span id="fourchette"></span>
+      <span id="emax"></span>
+    </div>
+    <h3 class="result-section-title">Facteurs d’influence</h3>
+    <div class="eff" id="eff"></div>
+    <button id="save" type="button" disabled>Enregistrer ce scénario</button>
+    <h3 class="result-section-title">Historique des scénarios</h3>
+    <ul id="hist"></ul>
+    <p class="note" id="precision"></p>
+    <svg id="comp" viewBox="0 0 400 170" preserveAspectRatio="none" role="img" aria-label="Schéma du puits selon la longueur latérale et l’épaisseur de la formation">
+      <rect width="400" height="170" fill="#FFFFFF"/>
+      <path d="M0 0H400M0 28H400M0 56H400M0 84H400M0 112H400M0 140H400M0 168H400M0 0V170M40 0V170M80 0V170M120 0V170M160 0V170M200 0V170M240 0V170M280 0V170M320 0V170M360 0V170M400 0V170" fill="none" stroke="#E1E6EC" stroke-width="1"/>
+      <rect id="bande" x="0" y="80" width="400" height="30" fill="#EEF4FC"/>
+      <line x1="0" y1="24" x2="400" y2="24" stroke="#9AA8B8" stroke-width="2"/>
+      <path id="puits" d="" fill="none" stroke="#1F5FBF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="40" cy="95" r="5" fill="#FFFFFF" stroke="#1F5FBF" stroke-width="3"/>
+    </svg>
+  </aside>
+</div>
+</section>
+<section class="view" id="view-lab" role="tabpanel" aria-labelledby="tab-laboratoire" hidden>
+  <div class="view-shell">
+    <section class="panel lab-intro">
+      <div class="panel-heading">
+        <h2>Laboratoire de scénarios</h2>
+        <p>Explorez les leviers du modèle un par un. Chaque variante garde les autres paramètres actuels.</p>
+      </div>
+      <p class="lab-baseline">Estimation de référence : <strong id="lab-baseline">En attente du calcul…</strong></p>
+      <p class="lab-caveat">Les résultats sont des explorations du modèle, pas des recommandations d’ingénierie. Les relations observées ne prouvent pas un effet causal.</p>
+    </section>
+    <div class="lab-grid" id="lab-grid" aria-live="polite"></div>
+  </div>
+</section>
+<section class="view" id="view-live" role="tabpanel" aria-labelledby="tab-flux" hidden>
+  <div class="view-shell">
+    <section class="panel live-banner">
+      <div>
+        <h2>Flux en direct</h2>
+        <p>Flux simulé : de nouveaux puits arrivent et sont évalués par le modèle.</p>
+        <p class="live-message" id="live-message" role="status" aria-live="polite">En attente du démarrage.</p>
+      </div>
+      <div class="live-actions">
+        <button id="live-toggle" type="button" aria-pressed="false">Démarrer</button>
+        <label class="cadence-control" for="live-cadence">Cadence
+          <select id="live-cadence">
+            <option value="1000">1 s</option>
+            <option value="2000" selected>2 s</option>
+            <option value="5000">5 s</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <section class="stat-grid" aria-label="Indicateurs du flux">
+      <article class="stat-card"><span>Puits analysés</span><strong id="live-count">0</strong></article>
+      <article class="stat-card"><span>EUR moyenne</span><strong id="live-average">—</strong></article>
+      <article class="stat-card"><span>Potentiel élevé</span><strong id="live-high-share">—</strong></article>
+    </section>
+    <section class="panel live-section" aria-labelledby="live-chart-title">
+      <div class="panel-heading">
+        <h2 id="live-chart-title">EUR des puits récents</h2>
+        <p>Jusqu’aux 30 dernières estimations, avec l’intervalle à 80 % du dernier puits.</p>
+      </div>
+      <div class="chart-wrap">
+        <svg id="live-chart" viewBox="0 0 760 280" role="img" aria-label="Courbe des estimations EUR du flux">
+          <g id="live-chart-content"></g>
+        </svg>
+        <p class="chart-empty" id="live-chart-empty">Les estimations apparaîtront ici au démarrage du flux.</p>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-key"><span class="legend-line"></span>EUR estimée</span>
+        <span class="legend-key"><span class="legend-band"></span><span id="live-band-values">Intervalle à 80 % du dernier puits</span></span>
+      </div>
+    </section>
+    <section class="panel live-section" aria-labelledby="live-table-title">
+      <div class="panel-heading">
+        <h2 id="live-table-title">10 derniers puits</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Heure</th><th>EUR</th><th>Niveau</th><th>Longueur latérale</th><th>Charge de proppant</th></tr></thead>
+          <tbody id="live-table"><tr><td class="empty-state" colspan="5">Démarrez le flux pour analyser des puits.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+<section class="view" id="view-compare" role="tabpanel" aria-labelledby="tab-comparer" hidden>
+  <div class="view-shell">
+    <section class="panel">
+      <h2>Comparer deux scénarios</h2>
+      <p class="model-intro">Enregistrez les paramètres actuels du simulateur comme scénario A ou B. Chaque scénario est évalué par le modèle.</p>
+      <div class="compare-actions">
+        <button id="compare-save-a" type="button">Enregistrer comme scénario A</button>
+        <button id="compare-save-b" type="button">Enregistrer comme scénario B</button>
+      </div>
+      <p class="view-message" id="compare-message" role="status" aria-live="polite"></p>
+    </section>
+    <div class="scenario-grid">
+      <article class="scenario-card" id="scenario-card-a">
+        <h2>Scénario A</h2>
+        <p class="scenario-empty" id="scenario-empty-a">Aucun scénario enregistré.</p>
+        <div class="scenario-result" id="scenario-result-a" hidden>
+          <div class="scenario-eur" id="scenario-eur-a"></div>
+          <div id="scenario-level-a"></div>
+          <p class="scenario-range" id="scenario-range-a"></p>
+        </div>
+      </article>
+      <article class="scenario-card" id="scenario-card-b">
+        <h2>Scénario B</h2>
+        <p class="scenario-empty" id="scenario-empty-b">Aucun scénario enregistré.</p>
+        <div class="scenario-result" id="scenario-result-b" hidden>
+          <div class="scenario-eur" id="scenario-eur-b"></div>
+          <div id="scenario-level-b"></div>
+          <p class="scenario-range" id="scenario-range-b"></p>
+        </div>
+      </article>
+    </div>
+    <section class="panel compare-diff" id="compare-diff" hidden>
+      <h2>Écart entre les scénarios</h2>
+      <div class="diff-values">
+        <p>Différence EUR (B − A)<strong id="compare-delta"></strong></p>
+        <p>Différence relative<strong id="compare-percent"></strong></p>
+      </div>
+    </section>
+  </div>
+</section>
+<section class="view" id="view-model" role="tabpanel" aria-labelledby="tab-modele" hidden>
+  <div class="view-shell">
+    <section class="panel">
+      <h2>Qualité et périmètre du modèle</h2>
+      <p class="model-intro">Indicateurs calculés sur des prédictions hors échantillon avec validation croisée par groupes de secteurs.</p>
+      <div class="table-wrap">
+        <table class="model-metrics">
+          <thead><tr><th>Indicateur</th><th>Valeur</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">R²</th><td id="model-r2">—</td></tr>
+            <tr><th scope="row">Erreur moyenne (MAE)</th><td id="model-mae">—</td></tr>
+            <tr><th scope="row">Couverture de l’intervalle 80 %</th><td id="model-coverage">—</td></tr>
+            <tr><th scope="row">Nombre de puits</th><td id="model-wells">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="model-notes">
+      <section class="panel">
+        <h3>Validation</h3>
+        <p>Les puits d’un même secteur restent dans le même groupe lors de la validation. Cette méthode limite les fuites entre les données d’entraînement et de test.</p>
+      </section>
+      <section class="panel">
+        <h3>Limites</h3>
+        <ul>
+          <li>Échantillon limité à <span id="model-limit-wells">506</span> puits.</li>
+          <li>Données portant sur des puits de gaz de schiste.</li>
+          <li>Modèle de démonstration : ses estimations ne remplacent pas une étude d’ingénierie.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const INFO={{ info|tojson }},F=INFO.fields,V={},NIV={eleve:"Potentiel élevé",moyen:"Potentiel moyen",faible:"Potentiel faible"};
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:2});
+let last=null,tm=null;const fl=n=>F.find(f=>f.name===n);
+function buildWellVisual(){
+ const svg=$("comp");
+ svg.setAttribute("viewBox","0 0 800 260");
+ svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+ svg.setAttribute("aria-label","Coupe illustrative du puits selon les paramètres simulés");
+ svg.innerHTML=`<title>ShaleCast 1.0</title>
+  <desc>Illustration d’un forage vertical et horizontal, de la couche de réservoir et de ses étapes de fracturation. Ce n’est pas un puits réel.</desc>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e9f3f4"/><stop offset="1" stop-color="#f8f5ea"/></linearGradient>
+   <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#d8cdb8"/><stop offset="1" stop-color="#a9977a"/></linearGradient>
+   <linearGradient id="reservoir" x2="0" y2="1"><stop stop-color="#e9c893"/><stop offset="1" stop-color="#d5a96c"/></linearGradient></defs>
+  <rect width="800" height="65" fill="url(#sky)"/>
+  <path d="M0 57Q100 48 200 58T400 55T600 58T800 53V78H0Z" fill="#809b71"/>
+  <rect y="72" width="800" height="48" fill="#d8cdb8"/>
+  <path d="M0 120Q130 111 260 120T520 117T800 122V260H0Z" fill="url(#rock)"/>
+  <rect id="bande" x="0" y="145" width="800" height="78" rx="4" fill="url(#reservoir)" opacity=".96"/>
+  <path d="M0 108H800M0 126H800M0 235H800" stroke="#84775f" stroke-opacity=".35" stroke-width="2"/>
+  <text x="18" y="46" class="well-label">Surface</text><text x="22" y="101" class="well-label muted">Roches de couverture</text>
+  <text x="22" y="157" class="well-label reservoir-label">Réservoir</text>
+  <g aria-hidden="true" stroke="#e6784b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M153 57 169 30 184 57M160 45H178M165 36H174M157 58H181M164 58V67M174 58V67"/></g>
+  <g id="fractures" aria-hidden="true"></g><g id="stages" aria-hidden="true"></g>
+  <path id="casing" d="" fill="none" stroke="#f8f5ee" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="puits" d="" fill="none" stroke="#286b83" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text id="well-length-label" x="420" y="216" text-anchor="middle" class="well-label pipe-label">Section latérale</text>`;
+ if(!$("well-caption")){
+  const caption=document.createElement("p");caption.id="well-caption";caption.className="well-visual-caption";
+  caption.textContent="Illustration schématique : la longueur latérale et l’épaisseur du réservoir suivent les paramètres simulés. Elle ne représente pas un puits réel.";
+  svg.after(caption);
+ }
+}
+function draw(){
+ const l=fl("lateral_length"),t=fl("thickness"),
+  lengthRatio=(V.lateral_length-l.min)/(l.max-l.min),thicknessRatio=(V.thickness-t.min)/(t.max-t.min),
+  end=330+lengthRatio*400,height=34+thicknessRatio*76,center=183,top=center-height/2;
+ const path=`M170 65 V${center} H${end}`;
+ $("puits").setAttribute("d",path);$("casing").setAttribute("d",path);
+ $("bande").setAttribute("y",top);$("bande").setAttribute("height",height);
+ const count=5,step=(end-210)/(count-1),fractures=$("fractures"),stages=$("stages");
+ fractures.replaceChildren();stages.replaceChildren();
+ for(let i=0;i<count;i++){
+  const x=210+i*step,up=document.createElementNS("http://www.w3.org/2000/svg","path");
+  up.setAttribute("d",`M${x} ${center} l-10 -15 7 -9 -12 -13 M${x} ${center} l10 14 -6 10 12 12`);
+  up.setAttribute("class","fracture-line");fractures.appendChild(up);
+  const stage=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  stage.setAttribute("cx",x);stage.setAttribute("cy",center);stage.setAttribute("r",5);stage.setAttribute("class","fracture-stage");stages.appendChild(stage);
+  const core=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  core.setAttribute("cx",x);core.setAttribute("cy",center);core.setAttribute("r",2);core.setAttribute("class","stage-core");stages.appendChild(core);
+ }
+ $("well-length-label").setAttribute("x",(220+end)/2);
+}
+function ctl(f){const w=document.createElement("div");w.className="ctl";V[f.name]=f.default;
+ if(f.binary){w.innerHTML=`<label class="sw"><input type="checkbox" ${f.default?"checked":""}><span>${f.label}</span></label>`;
+  w.querySelector("input").onchange=e=>{V[f.name]=+e.target.checked;go()}}
+ else{w.innerHTML=`<label for="${f.name}">${f.label}<output></output></label><input id="${f.name}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.default}">`;
+  const i=w.querySelector("input"),o=w.querySelector("output"),s=()=>{V[f.name]=+i.value;o.textContent=fmt(+i.value);
+   i.style.setProperty("--progress",`${(Number(i.value)-Number(f.min))/(Number(f.max)-Number(f.min))*100}%`)};
+  i.oninput=()=>{s();draw();go()};s()}
+ $(f.group).appendChild(w)}
+function show(d){if(d.erreur){$("eur").textContent="-";$("niveau").textContent=d.erreur;$("save").disabled=true;return}
+ last=d;const a=INFO.eur_min,b=INFO.eur_max,p=x=>Math.max(0,Math.min(100,(x-a)/(b-a)*100));
+ $("eur").textContent=fmt(d.eur);$("niveau").textContent=NIV[d.niveau]+", comparé aux "+INFO.metrics.n_puits+" puits du jeu de données";
+ $("plage").style.left=p(d.bas)+"%";$("plage").style.width=(p(d.haut)-p(d.bas))+"%";$("pt").style.left=`calc(${p(d.eur)}% - 2px)`;
+ $("fourchette").textContent=`80 % des cas entre ${fmt(d.bas)} et ${fmt(d.haut)}`;
+ const m=Math.max(...d.effets.map(e=>Math.abs(e.effet)),.01);
+ $("eff").innerHTML=d.effets.map(e=>`<span>${e.label}</span><div class="bar ${e.effet<0?"neg":""}" style="width:${Math.max(4,Math.abs(e.effet)/m*100)}%" title="${e.effet>0?"+":""}${fmt(e.effet)}"></div>`).join("");
+ renderLaboratory(d);
+ $("save").disabled=false}
+function go(){clearTimeout(tm);tm=setTimeout(()=>fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)})
+ .then(r=>r.json()).then(show).catch(()=>show({erreur:"Connexion perdue avec le site."})),200)}
+function hist(l){$("hist").innerHTML=l.length?l.map(h=>`<li>${fmt(h.eur)}, ${NIV[h.niveau].toLowerCase()} (réf. ${h.ref})</li>`).join(""):"<li>Aucun scénario enregistré.</li>"}
+$("save").onclick=()=>fetch("/historique",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(last)}).then(r=>r.json()).then(hist);
+buildWellVisual();F.forEach(ctl);draw();go();fetch("/historique").then(r=>r.json()).then(hist);
+$("emin").textContent=fmt(INFO.eur_min);$("emax").textContent=fmt(INFO.eur_max);
+$("precision").textContent=`Mesuré en validation croisée par groupes de secteurs : R² ${fmt(INFO.metrics.r2)}, erreur moyenne ${fmt(INFO.metrics.mae)}. Les valeurs proposées restent dans les plages du jeu de données Kaggle.`;
+</script>
+<script>
+const svgNS="http://www.w3.org/2000/svg";
+const levelText={eleve:"Potentiel élevé",moyen:"Potentiel moyen",faible:"Potentiel faible"};
+const levelClasses=["badge-eleve","badge-moyen","badge-faible"];
+let activeView="view-simulator",liveTimer=null,liveController=null,liveToken=0,liveRunning=false;
+let liveCount=0,liveSum=0,liveHighCount=0;
+const liveRows=[],liveSeries=[],compareScenarios={A:null,B:null};
+
+function getSimulatorPayload(){
+  const payload={};
+  INFO.fields.forEach(f=>{payload[f.name]=Number(V[f.name])});
+  return payload;
+}
+
+async function requestPrediction(payload,signal){
+  let response,data;
+  try{
+    response=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload),signal});
+    data=await response.json();
+  }catch(error){
+    if(error.name==="AbortError")throw error;
+    throw new Error("Impossible de joindre le service de prédiction.");
+  }
+  if(!response.ok||data.erreur)throw new Error(data.erreur||`Erreur du service (${response.status}).`);
+  if(!Number.isFinite(Number(data.eur))||!Number.isFinite(Number(data.bas))||
+     !Number.isFinite(Number(data.haut))||!levelText[data.niveau])
+    throw new Error("Réponse invalide du service de prédiction.");
+  return data;
+}
+
+function makeLevelBadge(level){
+  const badge=document.createElement("span");
+  badge.className=`level-badge ${levelClasses.includes(`badge-${level}`)?`badge-${level}`:""}`;
+  badge.textContent=levelText[level]||"Niveau inconnu";
+  return badge;
+}
+
+function syncSimulatorLevelBadge(){
+  const node=$("niveau");
+  levelClasses.forEach(name=>node.classList.remove(name));
+  const level=Object.keys(levelText).find(key=>node.textContent.includes(levelText[key]));
+  if(level)node.classList.add(`badge-${level}`);
+}
+
+new MutationObserver(syncSimulatorLevelBadge).observe($("niveau"),{
+  childList:true,characterData:true,subtree:true
+});
+
+function setViewMessage(node,text,isError){
+  node.textContent=text;
+  node.classList.toggle("is-error",Boolean(isError));
+}
+
+function showView(viewId){
+  if(activeView==="view-live"&&viewId!=="view-live")
+    pauseLive("Flux en pause : vous avez quitté cette vue.");
+  document.querySelectorAll(".view").forEach(view=>{
+    view.hidden=view.id!==viewId;
+  });
+  document.querySelectorAll(".tab-button").forEach(tab=>{
+    const selected=tab.dataset.view===viewId;
+    tab.setAttribute("aria-selected",String(selected));
+    tab.tabIndex=selected?0:-1;
+  });
+  activeView=viewId;
+  if(viewId==="view-live")drawLiveChart();
+}
+
+function renderLaboratory(result){
+  $("lab-baseline").textContent=`${fmt(Number(result.eur))} EUR`;
+  const grid=$("lab-grid");
+  grid.replaceChildren();
+  result.effets.forEach(effect=>{
+    const card=document.createElement("article");
+    card.className="panel lab-card";
+    const title=document.createElement("h2");
+    title.textContent=effect.label;
+    const summary=document.createElement("p");
+    const difference=Number(effect.effet);
+    summary.className="lab-delta";
+    summary.textContent=`Écart estimé sur la plage usuelle : ${difference>0?"+":""}${fmt(difference)} EUR`;
+    const values=document.createElement("div");
+    values.className="lab-values";
+    [["Bas",effect.valeur_basse,effect.eur_bas],["Haut",effect.valeur_haute,effect.eur_haut]].forEach(([label,value,eur])=>{
+      const line=document.createElement("p");
+      line.textContent=`${label} (${fmt(Number(value))}) : ${fmt(Number(eur))} EUR`;
+      values.appendChild(line);
+    });
+    const action=document.createElement("button");
+    action.type="button";
+    action.className="lab-apply";
+    action.textContent=`Tester la valeur ${difference>=0?"haute":"basse"}`;
+    action.addEventListener("click",()=>applyLabValue(effect.name,difference>=0?effect.valeur_haute:effect.valeur_basse));
+    card.append(title,summary,values,action);
+    grid.appendChild(card);
+  });
+}
+
+function applyLabValue(name,value){
+  const field=fl(name);
+  if(!field)return;
+  V[name]=Number(value);
+  const control=$(name);
+  if(field.binary){
+    document.querySelectorAll("#conception .ctl, #reservoir .ctl").forEach(node=>{
+      const checkbox=node.querySelector('input[type="checkbox"]');
+      if(checkbox&&checkbox.parentElement.textContent.trim()===field.label)
+        checkbox.checked=Boolean(Number(value));
+    });
+  }else if(control){
+    control.value=String(value);
+    control.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  if(field.binary){draw();go()}
+  showView("view-simulator");
+}
+
+document.querySelectorAll(".tab-button").forEach(tab=>{
+  tab.addEventListener("click",()=>showView(tab.dataset.view));
+  tab.addEventListener("keydown",event=>{
+    const tabs=[...document.querySelectorAll(".tab-button")];
+    const current=tabs.indexOf(tab);
+    let next=current;
+    if(event.key==="ArrowRight")next=(current+1)%tabs.length;
+    else if(event.key==="ArrowLeft")next=(current+tabs.length-1)%tabs.length;
+    else if(event.key==="Home")next=0;
+    else if(event.key==="End")next=tabs.length-1;
+    else return;
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  });
+});
+
+function randomWell(){
+  const payload={};
+  INFO.fields.forEach(f=>{
+    if(f.binary)payload[f.name]=Math.random()<0.5?0:1;
+    else{
+      const lower=Math.min(Number(f.p10),Number(f.p90));
+      const upper=Math.max(Number(f.p10),Number(f.p90));
+      payload[f.name]=lower+Math.random()*(upper-lower);
+    }
+  });
+  return payload;
+}
+
+function setLiveMessage(text,isError){
+  setViewMessage($("live-message"),text,isError);
+}
+
+function renderLiveTable(){
+  const body=$("live-table");
+  body.replaceChildren();
+  if(!liveRows.length){
+    const row=document.createElement("tr"),cell=document.createElement("td");
+    cell.className="empty-state";
+    cell.colSpan=5;
+    cell.textContent="Démarrez le flux pour analyser des puits.";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+  const timeFormat=new Intl.DateTimeFormat("fr-FR",{
+    hour:"2-digit",minute:"2-digit",second:"2-digit"
+  });
+  liveRows.forEach(item=>{
+    const row=document.createElement("tr");
+    if(item.result.niveau==="eleve")row.className="potential-high";
+    const cells=[
+      timeFormat.format(item.time),
+      fmt(Number(item.result.eur)),
+      null,
+      fmt(Number(item.input.lateral_length)),
+      fmt(Number(item.input.proppant_loading))
+    ];
+    cells.forEach((value,index)=>{
+      const cell=document.createElement("td");
+      if(index===2)cell.appendChild(makeLevelBadge(item.result.niveau));
+      else cell.textContent=value;
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+
+function svgElement(name,attributes,text){
+  const element=document.createElementNS(svgNS,name);
+  Object.entries(attributes).forEach(([key,value])=>element.setAttribute(key,String(value)));
+  if(text!==undefined)element.textContent=text;
+  return element;
+}
+
+function drawLiveChart(){
+  const root=$("live-chart-content"),width=760,height=280;
+  const left=24,right=20,top=18,bottom=18;
+  const plotWidth=width-left-right,plotHeight=height-top-bottom;
+  const series=liveSeries.slice(-30);
+  root.replaceChildren();
+  if(!series.length){
+    $("live-chart-empty").hidden=false;
+    return;
+  }
+  $("live-chart-empty").hidden=true;
+  const latest=series[series.length-1];
+  $("live-band-values").textContent=
+    `Intervalle à 80 % du dernier puits : ${fmt(latest.bas)} – ${fmt(latest.haut)}`;
+  const values=series.flatMap(point=>[point.eur]).concat([latest.bas,latest.haut]);
+  let min=Math.min(...values),max=Math.max(...values);
+  if(max===min){min-=1;max+=1}
+  const padding=(max-min)*0.08;
+  min-=padding;max+=padding;
+  const xAt=index=>series.length===1?left+plotWidth:left+index*plotWidth/(series.length-1);
+  const yAt=value=>top+(max-value)/(max-min)*plotHeight;
+
+  root.appendChild(svgElement("rect",{
+    x:left,y:yAt(latest.haut),width:plotWidth,
+    height:Math.max(1,yAt(latest.bas)-yAt(latest.haut)),fill:"#EEF4FC"
+  }));
+  for(let tick=0;tick<=4;tick++){
+    const value=max-(max-min)*tick/4,y=yAt(value);
+    root.appendChild(svgElement("line",{x1:left,y1:y,x2:left+plotWidth,y2:y,
+      stroke:"#E1E6EC","stroke-width":1}));
+  }
+  const path=series.map((point,index)=>
+    `${index===0?"M":"L"}${xAt(index).toFixed(2)},${yAt(point.eur).toFixed(2)}`
+  ).join(" ");
+  root.appendChild(svgElement("path",{d:path,fill:"none",stroke:"#1F5FBF",
+    "stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  series.forEach((point,index)=>{
+    root.appendChild(svgElement("circle",{cx:xAt(index),cy:yAt(point.eur),r:4,
+      fill:"#FFFFFF",stroke:"#1F5FBF","stroke-width":2}));
+  });
+}
+
+function renderLiveStats(){
+  $("live-count").textContent=String(liveCount);
+  $("live-average").textContent=liveCount?fmt(liveSum/liveCount):"—";
+  $("live-high-share").textContent=liveCount
+    ?`${(liveHighCount/liveCount*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} %`
+    :"—";
+  renderLiveTable();
+  drawLiveChart();
+}
+
+function scheduleLiveTick(token){
+  if(!liveRunning||token!==liveToken)return;
+  if(liveTimer!==null)clearTimeout(liveTimer);
+  liveTimer=window.setTimeout(()=>runLiveTick(token),Number($("live-cadence").value));
+}
+
+async function runLiveTick(token){
+  if(!liveRunning||token!==liveToken)return;
+  liveTimer=null;
+  const controller=new AbortController();
+  liveController=controller;
+  try{
+    const input=randomWell();
+    const result=await requestPrediction(input,controller.signal);
+    if(!liveRunning||token!==liveToken)return;
+    const item={time:new Date(),input,result};
+    liveRows.unshift(item);
+    if(liveRows.length>10)liveRows.length=10;
+    liveSeries.push(result);
+    if(liveSeries.length>30)liveSeries.shift();
+    liveCount++;
+    liveSum+=Number(result.eur);
+    if(result.niveau==="eleve")liveHighCount++;
+    renderLiveStats();
+    setLiveMessage(`Dernier puits évalué à ${new Intl.DateTimeFormat("fr-FR",{
+      hour:"2-digit",minute:"2-digit",second:"2-digit"
+    }).format(item.time)}.`,false);
+  }catch(error){
+    if(error.name==="AbortError")return;
+    if(token===liveToken)
+      pauseLive(`Flux en pause : ${error.message||"échec de la prédiction."}`,true);
+    return;
+  }finally{
+    if(liveController===controller)liveController=null;
+  }
+  scheduleLiveTick(token);
+}
+
+function pauseLive(message="Flux en pause.",isError=false){
+  liveRunning=false;
+  liveToken++;
+  if(liveTimer!==null)clearTimeout(liveTimer);
+  liveTimer=null;
+  if(liveController)liveController.abort();
+  liveController=null;
+  $("live-toggle").textContent="Démarrer";
+  $("live-toggle").setAttribute("aria-pressed","false");
+  setLiveMessage(message,isError);
+}
+
+function startLive(){
+  if(liveRunning)return;
+  liveRunning=true;
+  liveToken++;
+  $("live-toggle").textContent="Pause";
+  $("live-toggle").setAttribute("aria-pressed","true");
+  setLiveMessage("Connexion au service de prédiction…",false);
+  runLiveTick(liveToken);
+}
+
+$("live-toggle").addEventListener("click",()=>{
+  if(liveRunning)pauseLive();
+  else startLive();
+});
+
+$("live-cadence").addEventListener("change",()=>{
+  if(liveRunning&&liveController===null)scheduleLiveTick(liveToken);
+});
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&liveRunning)
+    pauseLive("Flux en pause : la page n’est plus visible.");
+});
+
+function renderScenario(slot){
+  const scenario=compareScenarios[slot],key=slot.toLowerCase();
+  $(`scenario-empty-${key}`).hidden=Boolean(scenario);
+  $(`scenario-result-${key}`).hidden=!scenario;
+  if(!scenario)return;
+  $(`scenario-eur-${key}`).textContent=fmt(Number(scenario.result.eur));
+  $(`scenario-level-${key}`).replaceChildren(makeLevelBadge(scenario.result.niveau));
+  $(`scenario-range-${key}`).textContent=
+    `Fourchette à 80 % : ${fmt(Number(scenario.result.bas))} – ${fmt(Number(scenario.result.haut))}`;
+  renderCompareDifference();
+}
+
+function renderCompareDifference(){
+  const first=compareScenarios.A,second=compareScenarios.B;
+  const panel=$("compare-diff");
+  panel.hidden=!(first&&second);
+  if(!(first&&second))return;
+  const delta=Number(second.result.eur)-Number(first.result.eur);
+  const signed=delta>0?"+":"";
+  $("compare-delta").textContent=`${signed}${fmt(delta)} EUR`;
+  $("compare-percent").textContent=Number(first.result.eur)===0
+    ?"Non calculable (A = 0)"
+    :`${signed}${(delta/Number(first.result.eur)*100).toLocaleString("fr-FR",{maximumFractionDigits:2})} %`;
+}
+
+async function saveCompareScenario(slot,button){
+  button.disabled=true;
+  setViewMessage($("compare-message"),"Calcul du scénario en cours…",false);
+  try{
+    const input=getSimulatorPayload();
+    const result=await requestPrediction(input);
+    compareScenarios[slot]={input,result};
+    renderScenario(slot);
+    setViewMessage($("compare-message"),`Scénario ${slot} évalué et enregistré.`,false);
+  }catch(error){
+    setViewMessage($("compare-message"),`Impossible de calculer le scénario : ${error.message}`,true);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+$("compare-save-a").addEventListener("click",event=>saveCompareScenario("A",event.currentTarget));
+$("compare-save-b").addEventListener("click",event=>saveCompareScenario("B",event.currentTarget));
+
+function renderModelMetrics(){
+  const metrics=INFO.metrics;
+  $("model-r2").textContent=Number(metrics.r2).toLocaleString("fr-FR",{maximumFractionDigits:3});
+  $("model-mae").textContent=fmt(Number(metrics.mae));
+  $("model-coverage").textContent=
+    `${(Number(metrics.couverture_80)*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} %`;
+  $("model-wells").textContent=fmt(Number(metrics.n_puits));
+  $("model-limit-wells").textContent=fmt(Number(metrics.n_puits));
+}
+
+renderModelMetrics();
+renderLiveStats();
+</script>{% endif %}
+</body></html>
