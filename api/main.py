@@ -52,3 +52,39 @@ def predict(puits: Puits):
     journal.info("prediction id=%s version=%s eur=%.2f duree_ms=%.1f", rid, P.version,
                  res["eur"], (time.perf_counter() - debut) * 1000)
     return {**res, "version_modele": P.version, "id_requete": rid}
+
+from pathlib import Path
+from fastapi import Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from jinja2 import Environment, FileSystemLoader
+from pydantic import ValidationError
+
+env = Environment(
+    loader=FileSystemLoader(Path(__file__).resolve().parent.parent / "web" / "templates"),
+    autoescape=True,
+)
+HISTORIQUE = []
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def accueil():
+    return env.get_template("index.html").render(info=P.info(), erreur=None)
+
+
+@app.post("/predict", include_in_schema=False)
+async def predict_web(request: Request):
+    try:
+        puits = Puits(**await request.json())
+    except (ValidationError, ValueError, TypeError):
+        return JSONResponse({"erreur": "Valeurs hors des plages du jeu de données."}, status_code=502)
+    return predict(puits)
+
+
+@app.api_route("/historique", methods=["GET", "POST"], include_in_schema=False)
+async def historique(request: Request):
+    if request.method == "POST":
+        d = await request.json()
+        HISTORIQUE.insert(0, {"date": time.strftime("%Y-%m-%d %H:%M:%S"),
+                              "eur": d["eur"], "niveau": d["niveau"], "ref": d["id_requete"]})
+        del HISTORIQUE[8:]
+    return HISTORIQUE

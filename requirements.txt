@@ -9,3 +9,4 @@ pydantic
 flask
 requests
 python-dotenv
+jinja2
